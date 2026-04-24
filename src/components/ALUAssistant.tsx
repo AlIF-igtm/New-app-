@@ -148,17 +148,42 @@ export default function ALUAssistant() {
         whileTap={{ scale: 0.9 }}
         onClick={() => setIsOpen(!isOpen)}
         className={clsx(
-          "w-14 h-14 rounded-full flex items-center justify-center shadow-2xl transition-all duration-300 overflow-hidden",
-          isOpen ? "bg-zinc-800 rotate-90" : "bg-blue-600 border-4 border-black"
+          "w-16 h-16 rounded-full flex items-center justify-center shadow-2xl transition-all duration-300 overflow-hidden relative group",
+          isOpen ? "bg-zinc-800 rotate-90" : "bg-black"
         )}
       >
-        {isOpen ? <X className="w-6 h-6 text-white" /> : (
-          <img 
-            src="https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=100&h=100&fit=crop" 
-            alt="ALU Toggle" 
-            className="w-full h-full object-cover"
-          />
+        {/* Animated Rings */}
+        {!isOpen && (
+          <>
+            <motion.div 
+              animate={{ rotate: 360 }}
+              transition={{ duration: 4, repeat: Infinity, ease: "linear" }}
+              className="absolute inset-0 rounded-full border-2 border-transparent border-t-blue-500 opacity-50"
+            />
+            <motion.div 
+              animate={{ rotate: -360 }}
+              transition={{ duration: 3, repeat: Infinity, ease: "linear" }}
+              className="absolute inset-1 rounded-full border-2 border-transparent border-t-yellow-400 opacity-50"
+            />
+            <motion.div 
+              animate={{ rotate: 360 }}
+              transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
+              className="absolute inset-2 rounded-full border-2 border-transparent border-t-green-500 opacity-50"
+            />
+          </>
         )}
+
+        <div className="w-full h-full rounded-full p-1 z-10 relative">
+          <div className="w-full h-full rounded-full overflow-hidden border-2 border-zinc-800">
+            {isOpen ? <X className="w-6 h-6 text-white m-auto" /> : (
+              <img 
+                src="https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=100&h=100&fit=crop" 
+                alt="ALU Toggle" 
+                className="w-full h-full object-cover"
+              />
+            )}
+          </div>
+        </div>
       </motion.button>
     </div>
   );

@@ -9,6 +9,17 @@ export default function PostCard({ post }: { post: any }) {
   const [liked, setLiked] = useState(false); // Should check real state
   const [likesCount, setLikesCount] = useState(post.likesCount || 0);
 
+  const handleDelete = async () => {
+    if (!auth.currentUser || auth.currentUser.uid !== post.authorId) return;
+    if (confirm('Are you sure you want to delete this post?')) {
+      try {
+        await deleteDoc(doc(db, 'posts', post.id));
+      } catch (e) {
+        console.error(e);
+      }
+    }
+  };
+
   const handleLike = async () => {
     if (!auth.currentUser) return;
     const likeRef = doc(db, 'posts', post.id, 'likes', auth.currentUser.uid);
@@ -52,9 +63,19 @@ export default function PostCard({ post }: { post: any }) {
             </div>
           </div>
         </div>
-        <button className="text-zinc-500 hover:text-white transition-colors">
-          <MoreHorizontal className="w-5 h-5" />
-        </button>
+        <div className="flex items-center gap-2">
+          {auth.currentUser?.uid === post.authorId && (
+            <button 
+              onClick={handleDelete}
+              className="text-red-500/50 hover:text-red-500 text-[10px] font-bold uppercase tracking-widest transition-colors mr-2"
+            >
+              Delete
+            </button>
+          )}
+          <button className="text-zinc-500 hover:text-white transition-colors">
+            <MoreHorizontal className="w-5 h-5" />
+          </button>
+        </div>
       </div>
 
       {/* Media */}

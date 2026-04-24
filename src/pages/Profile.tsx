@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
-import { doc, getDoc, collection, query, where, getDocs, updateDoc } from 'firebase/firestore';
+import { doc, getDoc, collection, query, where, getDocs, updateDoc, setDoc } from 'firebase/firestore';
 import { db, auth } from '../lib/firebase';
-import { Settings, Grid, Tv, Bookmark, UserCheck, UserPlus, Palette } from 'lucide-react';
+import { Settings, Grid, Tv, Bookmark, UserCheck, UserPlus, Palette, Heart } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 
 export default function Profile({ user: currentUser }: { user: any }) {

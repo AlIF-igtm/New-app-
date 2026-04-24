@@ -1,0 +1,10 @@
+{
+  "name": "ConnectSphere",
+  "description": "A high-fidelity social media platform inspired by Instagram, featuring photo/video sharing, stories, reels, messaging, and content monetization through courses.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone",
+    "geolocation"
+  ],
+  "majorCapabilities": []
+}

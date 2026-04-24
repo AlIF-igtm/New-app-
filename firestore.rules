@@ -1,0 +1,110 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Helpers ---
+    function isSignedIn() { return request.auth != null; }
+    function isVerified() { return isSignedIn() && request.auth.token.email_verified == true; }
+    function isOwner(userId) { return isSignedIn() && request.auth.uid == userId; }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    function isValidId(id) { return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); }
+
+    // --- Logic Helpers ---
+    function isFollower(targetId) {
+      return exists(/databases/$(database)/documents/users/$(targetId)/followers/$(request.auth.uid));
+    }
+
+    // --- Entity Validations ---
+
+    function isValidUser(data) {
+      return data.uid == request.auth.uid 
+        && data.username is string && data.username.size() >= 3 && data.username.size() <= 30
+        && data.nickname is string && data.nickname.size() <= 60
+        && data.createdAt is string; // Simplified for demo, should be request.time in strict prod
+    }
+
+    function isValidPost(data) {
+      return data.authorId == request.auth.uid
+        && data.type in ['photo', 'video']
+        && data.contentURL is string && data.contentURL.size() <= 2048
+        && data.createdAt is string;
+    }
+
+    function isValidCourse(data) {
+      return data.authorId == request.auth.uid
+        && data.title is string && data.title.size() <= 100
+        && data.price is number && data.price >= 0;
+    }
+
+    // --- Collections ---
+
+    match /users/{userId} {
+      allow get: if isSignedIn();
+      allow list: if isSignedIn();
+      allow create: if isSignedIn() && isOwner(userId) && isValidUser(incoming());
+      allow update: if isSignedIn() && isOwner(userId) 
+        && incoming().diff(existing()).affectedKeys().hasOnly(['nickname', 'bio', 'photoURL', 'theme', 'interests', 'isPrivate', 'followingCount', 'followersCount'])
+        && incoming().uid == existing().uid;
+    }
+
+    match /users/{userId}/followers/{followerId} {
+      allow read: if isSignedIn();
+      allow create, delete: if isOwner(followerId) && isValidId(userId);
+    }
+
+    match /users/{userId}/following/{targetId} {
+      allow read: if isSignedIn();
+      allow create, delete: if isOwner(userId) && isValidId(targetId);
+    }
+
+    match /users/{userId}/blocks/{blockedUserId} {
+      allow read: if isOwner(userId);
+      allow create, delete: if isOwner(userId) && isValidId(blockedUserId);
+    }
+
+    match /posts/{postId} {
+      allow get, list: if true; // Public for now
+      allow create: if isSignedIn() && isValidId(postId) && isValidPost(incoming());
+      allow update: if isSignedIn() && (
+        isOwner(existing().authorId) && incoming().diff(existing()).affectedKeys().hasOnly(['caption'])
+        || incoming().diff(existing()).affectedKeys().hasOnly(['likesCount', 'commentsCount']) // System-like updates
+      );
+      allow delete: if isSignedIn() && isOwner(existing().authorId);
+    }
+
+    match /posts/{postId}/likes/{userId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isOwner(userId);
+      allow delete: if isSignedIn() && isOwner(userId);
+    }
+
+    match /posts/{postId}/comments/{commentId} {
+      allow read: if true;
+      allow create: if isSignedIn() && incoming().authorId == request.auth.uid;
+      allow delete: if isSignedIn() && (isOwner(existing().authorId) || isOwner(get(/databases/$(database)/documents/posts/$(postId)).data.authorId));
+    }
+
+    match /conversations/{convId} {
+      allow read: if isSignedIn() && request.auth.uid in existing().participants;
+      allow create: if isSignedIn() && request.auth.uid in incoming().participants && incoming().participants.size() <= 10;
+      allow update: if isSignedIn() && request.auth.uid in existing().participants;
+    }
+
+    match /conversations/{convId}/messages/{msgId} {
+      allow read: if isSignedIn() && request.auth.uid in get(/databases/$(database)/documents/conversations/$(convId)).data.participants;
+      allow create: if isSignedIn() && incoming().senderId == request.auth.uid;
+    }
+
+    match /courses/{courseId} {
+      allow read: if true;
+      allow create: if isVerified() && isValidCourse(incoming());
+      allow update: if isVerified() && isOwner(existing().authorId);
+      allow delete: if isVerified() && isOwner(existing().authorId);
+    }
+  }
+}

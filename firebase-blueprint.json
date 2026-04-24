@@ -1,0 +1,113 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "Represents a user in the ConnectSphere platform.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "username": { "type": "string", "description": "Unique identifier for the user's handle." },
+        "nickname": { "type": "string" },
+        "bio": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "followingCount": { "type": "number" },
+        "followersCount": { "type": "number" },
+        "theme": {
+          "type": "object",
+          "properties": {
+            "primary": { "type": "string" },
+            "mode": { "type": "string", "enum": ["light", "dark"] }
+          }
+        },
+        "interests": { "type": "array", "items": { "type": "string" } },
+        "isPrivate": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "username", "createdAt"]
+    },
+    "Post": {
+      "title": "Social Post",
+      "description": "A photo, video, or reel posted by a user.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "authorId": { "type": "string" },
+        "authorUsername": { "type": "string" },
+        "type": { "type": "string", "enum": ["photo", "video"] },
+        "contentURL": { "type": "string" },
+        "caption": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "likesCount": { "type": "number" },
+        "commentsCount": { "type": "number" },
+        "isReel": { "type": "boolean" }
+      },
+      "required": ["authorId", "type", "contentURL", "createdAt"]
+    },
+    "Comment": {
+      "title": "Post Comment",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string" },
+        "authorUsername": { "type": "string" },
+        "text": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "Story": {
+      "title": "Flash Story",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string" },
+        "contentURL": { "type": "string" },
+        "type": { "type": "string", "enum": ["photo", "video"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "expiresAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "Conversation": {
+      "title": "Direct Message Thread",
+      "type": "object",
+      "properties": {
+        "participants": { "type": "array", "items": { "type": "string" } },
+        "lastMessage": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "theme": { "type": "string" }
+      }
+    },
+    "Message": {
+      "title": "Chat Message",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string" },
+        "text": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "Course": {
+      "title": "Monetized Course",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "price": { "type": "number" },
+        "thumbnailURL": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": "User", "description": "User profiles" },
+    "/posts/{postId}": { "schema": "Post", "description": "Feed posts and reels" },
+    "/posts/{postId}/comments/{commentId}": { "schema": "Comment", "description": "Comments on posts" },
+    "/posts/{postId}/likes/{userId}": { "schema": { "type": "object", "properties": { "createdAt": { "type": "string" } } }, "description": "Post likes" },
+    "/users/{userId}/followers/{followerId}": { "schema": { "type": "object" }, "description": "User followers" },
+    "/users/{userId}/following/{targetId}": { "schema": { "type": "object" }, "description": "Users followed by this user" },
+    "/stories/{storyId}": { "schema": "Story", "description": "Ephemeral stories" },
+    "/conversations/{convId}": { "schema": "Conversation", "description": "DM threads" },
+    "/conversations/{convId}/messages/{msgId}": { "schema": "Message", "description": "Chat messages" },
+    "/users/{userId}/blocks/{blockedUserId}": { "schema": { "type": "object", "properties": { "createdAt": { "type": "string" } } }, "description": "Users blocked by this user" },
+    "/users/{userId}/saves/{postId}": { "schema": { "type": "object" }, "description": "Saved posts" },
+    "/courses/{courseId}": { "schema": "Course", "description": "Marketplace courses" }
+  }
+}
